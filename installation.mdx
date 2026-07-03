@@ -1,0 +1,114 @@
+---
+title: "Installing MCPX on your system"
+sidebarTitle: "Installation"
+description: "Install MCPX globally using npm or from a local clone. Requires Node.js 20 or later. The prepare script builds dist/ automatically on install."
+---
+
+MCPX is a Node.js CLI tool distributed as an npm package. There are two supported installation paths: installing directly from the GitHub repository (recommended — no local checkout required), or cloning the repository first and linking it globally. Both approaches produce the same `mcpx` binary on your `PATH`.
+
+## Requirements
+
+| Requirement | Minimum version |
+|---|---|
+| Node.js | >= 20.0.0 |
+| npm | Bundled with Node.js |
+| Operating system | macOS, Linux, Windows |
+
+<Warning>
+  MCPX uses ES module syntax and top-level `await`, which are only available in
+  Node.js 20 and later. If you attempt to run it on an older version you will see
+  a syntax error. Run `node --version` before installing.
+</Warning>
+
+## Install from GitHub (recommended)
+
+This is the simplest option. npm downloads, builds, and installs MCPX in one step — no local checkout required. The repository defines a `prepare` script that compiles TypeScript to `dist/` during installation.
+
+<Steps>
+  <Step title="Check your Node.js version">
+    Confirm you are running Node.js 20 or later before proceeding.
+
+    ```bash
+    node --version
+    # v20.x.x or higher required
+    ```
+  </Step>
+  <Step title="Install globally from GitHub">
+    Run the following command. npm fetches the repository, runs the `prepare`
+    build script, and places `mcpx` on your `PATH`.
+
+    ```bash
+    npm install -g github:davidpastorvicente/mcpx-cli
+    ```
+  </Step>
+  <Step title="Verify the installation">
+    Confirm the binary is available and check the installed version.
+
+    ```bash
+    mcpx --version
+    # 2.0.1
+    ```
+  </Step>
+</Steps>
+
+## Install from a local clone
+
+Use this approach if you want to inspect or modify the source before installing.
+
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/davidpastorvicente/mcpx-cli.git
+    cd mcpx-cli
+    ```
+  </Step>
+  <Step title="Install dependencies and build">
+    The `npm install` step also runs the `prepare` script which compiles
+    TypeScript into `dist/`. You must do this before linking — the global install
+    needs the compiled output to be present.
+
+    ```bash
+    npm install
+    ```
+
+    <Note>
+      Because npm links the local checkout in this install mode, the `dist/`
+      directory must exist before the global link is created. Running `npm install`
+      triggers the `prepare` script automatically, so you do not need to run
+      `npm run build` separately.
+    </Note>
+  </Step>
+  <Step title="Link the package globally">
+    ```bash
+    npm install -g .
+    ```
+  </Step>
+  <Step title="Verify the installation">
+    ```bash
+    mcpx --version
+    # 2.0.1
+    ```
+  </Step>
+</Steps>
+
+## Both methods at a glance
+
+<CodeGroup>
+  ```bash GitHub install (recommended)
+  node --version          # confirm >= 20
+  npm install -g github:davidpastorvicente/mcpx-cli
+  mcpx --version
+  ```
+
+  ```bash Local clone install
+  git clone https://github.com/davidpastorvicente/mcpx-cli.git
+  cd mcpx-cli
+  npm install             # builds dist/ via prepare script
+  npm install -g .
+  mcpx --version
+  ```
+</CodeGroup>
+
+## Next steps
+
+Once MCPX is installed, head to the [Quickstart](/quickstart) to run the interactive wizard and generate your first set of provider configs.

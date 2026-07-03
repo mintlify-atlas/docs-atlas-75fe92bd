@@ -1,0 +1,78 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "MCPX",
+  "projectDescription": "An interactive CLI that maintains a single canonical MCP server configuration and automatically generates the correct config files for every supported AI provider.",
+  "theme": "luma",
+  "primaryColor": "#aebd57",
+  "lightColor": "#26272c",
+  "darkColor": "#dbdbdd",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Command Reference",
+            "pages": [
+              "commands/init",
+              "commands/add-remove",
+              "commands/enable-disable",
+              "commands/list-status",
+              "commands/sync",
+              "commands/import"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/canonical-format",
+              "configuration/providers",
+              "configuration/scopes"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/first-setup",
+              "guides/managing-servers",
+              "guides/migrating-existing-configs",
+              "guides/troubleshooting"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Single canonical config file (.agents/mcp.json) that drives all provider-specific configs",
+    "Interactive setup wizard with step-back navigation",
+    "Auto-detection and import of existing MCP configs from any supported provider",
+    "Smart merge: preserves non-MCP settings in provider files (e.g., OpenAI Codex model/approval_mode)",
+    "Project and global scope support",
+    "Enable/disable individual servers without removing them",
+    "sync status check to see which providers are in/out of sync"
+  ],
+  "publicApiSurface": [
+    "mcpx / mcpx init — interactive setup wizard",
+    "mcpx add [name] — add an MCP server",
+    "mcpx remove [name] — remove an MCP server",
+    "mcpx enable <name> — enable an MCP server",
+    "mcpx disable <name> — disable an MCP server",
+    "mcpx list — list all configured servers",
+    "mcpx sync — regenerate all provider config files",
+    "mcpx import [provider] — import from an existing provider config",
+    "mcpx status — show sync status for all providers",
+    "--dir / -d <path> — project directory flag",
+    "--verbose — verbose logging flag",
+    "Canonical config format: .agents/mcp.json / ~/.agents/mcp.json",
+    "Supported providers: claude-code, antigravity-cli, kimi-cli, openai-codex, opencode, copilot-cli, vscode, intellij"
+  ]
+}

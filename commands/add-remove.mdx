@@ -1,0 +1,73 @@
+---
+title: "mcpx add and mcpx remove — manage MCP servers"
+sidebarTitle: "add / remove"
+description: "Add a new MCP server to your canonical config with mcpx add, or permanently remove one with mcpx remove. Both commands sync providers automatically."
+---
+
+`mcpx add` and `mcpx remove` are the day-to-day commands for keeping your server roster up to date. Both operate on the canonical `.agents/mcp.json` (or `~/.agents/mcp.json`) and automatically sync every configured provider file after making a change, so all your AI tools stay in step without a separate `mcpx sync` call.
+
+## mcpx add
+
+`mcpx add` launches the server wizard to define a new MCP server and appends it to the canonical config.
+
+```bash
+mcpx add [name] [--dir <path>] [--verbose]
+```
+
+### Arguments
+
+| Argument | Required | Description |
+|----------|----------|-------------|
+| `[name]` | No | Name for the new server. If omitted, the wizard prompts for it. |
+
+### Behavior
+
+1. If no `.agents/mcp.json` exists in the target directory (or global scope), MCPX prints a warning and directs you to run `mcpx init` first.
+2. If a server with the given `name` already exists in the config, MCPX warns about the duplicate and exits without making changes.
+3. The interactive server wizard collects transport type (`stdio` or `http`), command or URL, arguments, and environment variables.
+4. The new server is saved to the canonical config.
+5. All configured providers are synced immediately — any provider config file that changed is reported as updated.
+
+### Example
+
+```bash
+mcpx add github
+```
+
+MCPX will prompt for transport, command, args, and env vars, then write the result to `.agents/mcp.json` and update all provider files.
+
+## mcpx remove
+
+`mcpx remove` permanently deletes a server from the canonical config and syncs all provider files to reflect the removal.
+
+```bash
+mcpx remove [name] [--dir <path>] [--verbose]
+```
+
+### Arguments
+
+| Argument | Required | Description |
+|----------|----------|-------------|
+| `[name]` | No | Name of the server to remove. If omitted, an interactive picker is shown. |
+
+### Behavior
+
+1. If no `.agents/mcp.json` exists, MCPX warns and exits.
+2. If no servers are configured, MCPX reports that the list is empty.
+3. If `name` is not supplied (or does not match an existing server), MCPX presents an interactive list of server names to choose from.
+4. A confirmation prompt is shown before any changes are made.
+5. After confirmation, the server is removed from the canonical config and all provider files are synced.
+
+### Example
+
+```bash
+mcpx remove github
+```
+
+MCPX asks for confirmation, then removes `github` from `.agents/mcp.json` and updates every provider config file.
+
+<Warning>
+  Removal is permanent — the server definition is deleted from the canonical config and cannot be recovered. If you only want to stop a server from appearing in provider configs temporarily, use `mcpx disable` instead. You can always re-enable it later without re-entering all its settings.
+</Warning>
+
+Both `mcpx add` and `mcpx remove` call the same sync logic used by `mcpx sync` internally. After either command completes, every provider file listed in the `providers` array of `.agents/mcp.json` reflects the latest state.

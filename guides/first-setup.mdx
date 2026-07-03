@@ -1,0 +1,186 @@
+---
+title: "First-time MCPX setup for a new project"
+sidebarTitle: "First Setup"
+description: "Walk through creating your first MCPX canonical config, adding MCP servers, selecting providers, and verifying the generated output files."
+---
+
+MCPX gives you a single canonical config file — `.agents/mcp.json` — and automatically generates the correct config format for every AI tool you use. This guide takes you from a fresh installation to a fully-configured project with working provider files for Claude Code, GitHub Copilot, VS Code, and more.
+
+<Note>
+**Prerequisites**
+
+- Node.js >= 20 (check with `node --version`)
+- A project directory you want to configure
+- At least one supported AI tool installed: Claude Code, GitHub Copilot CLI, VS Code, Kimi CLI, Antigravity CLI, OpenAI Codex, OpenCode, or IntelliJ IDEA
+</Note>
+
+<Steps>
+
+### Install MCPX
+
+Install the CLI globally from GitHub:
+
+```bash
+npm install -g github:davidpastorvicente/mcpx-cli
+```
+
+Verify the installation:
+
+```bash
+mcpx --version
+```
+
+### Navigate to your project
+
+Move into the directory you want to configure:
+
+```bash
+cd my-project
+```
+
+### Run the interactive wizard
+
+Launch the wizard by running `mcpx` with no arguments:
+
+```bash
+mcpx
+```
+
+MCPX immediately prompts you to choose a **scope**:
+
+- **Project** — stores config in `.agents/mcp.json` inside your project folder (recommended for per-project servers)
+- **Global** — stores config in `~/.agents/mcp.json` for your user account (if you run `mcpx` from your home directory, MCPX selects global scope automatically)
+
+If MCPX finds existing provider config files in the directory (e.g. an existing `.mcp.json` from Claude Code), it shows you what it detected and asks whether to import those servers — select **Yes** to bring them in automatically.
+
+If no existing configs are detected, the wizard enters **server setup** mode. For each server you add, you'll be asked:
+
+1. **Server name** — a short identifier like `github`, `jira`, or `my-server` (letters, numbers, hyphens, dots, and underscores)
+2. **Transport type** — `stdio` for a local command, or `http` for a remote server URL
+3. **Command / URL** — the executable to run (stdio) or the server URL (http)
+4. **Arguments** — comma-separated args passed to the command (stdio only; leave blank for none)
+5. **Environment variables** — key/value pairs added to the server's `env` map (stdio); or **Headers** — key/value pairs sent with every request (http)
+
+After configuring at least one server, the wizard asks you to **select providers** — the AI tools you want MCPX to generate config files for. Use the spacebar to toggle each one, then press Enter.
+
+Finally, confirm the summary and MCPX writes `.agents/mcp.json` and all selected provider files.
+
+### Inspect the result
+
+Open `.agents/mcp.json` to see your canonical config:
+
+```json
+{
+  "version": 1,
+  "providers": [
+    "claude-code",
+    "copilot-cli",
+    "vscode"
+  ],
+  "servers": {
+    "github": {
+      "enabled": true,
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-github-server"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx"
+      }
+    }
+  }
+}
+```
+
+MCPX also created a provider config file for each selected provider. For the example above you would see:
+
+| Provider | Generated file |
+|---|---|
+| Claude Code | `.mcp.json` |
+| GitHub Copilot CLI | `.copilot/mcp-config.json` |
+| VS Code | `.vscode/mcp.json` |
+
+Each file uses the correct format, field names, and structure required by that tool — you don't need to touch them.
+
+### Verify all providers are in sync
+
+```bash
+mcpx status
+```
+
+This compares each provider file against what MCPX would generate from `.agents/mcp.json` and reports one of three states per provider:
+
+- **sync** — the file matches exactly
+- **desync** — the file exists but differs (e.g. you edited it manually)
+- **missing** — the file has not been created yet
+
+All providers should show **sync** immediately after the wizard completes. If anything shows **desync** or **missing**, run `mcpx sync` to regenerate all provider files.
+
+</Steps>
+
+## Example: adding a stdio server (npx-based GitHub server)
+
+Here is what the wizard looks like when adding an `npx`-based GitHub MCP server:
+
+```text
+✔ MCP server name › github
+✔ Transport type › stdio  (local command)
+✔ Command › npx
+✔ Arguments › -y, @anthropic-ai/mcp-github-server
+✔ Add environment variables? › Yes
+✔ Variable name › GITHUB_PERSONAL_ACCESS_TOKEN
+✔ Value for GITHUB_PERSONAL_ACCESS_TOKEN › ghp_xxx
+✔ Add another variable? › No
+```
+
+The resulting entry written to `.agents/mcp.json`:
+
+```json
+"github": {
+  "enabled": true,
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["-y", "@anthropic-ai/mcp-github-server"],
+  "env": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx"
+  }
+}
+```
+
+## Example: adding an http server with an authorization header
+
+For a remote MCP server that requires a bearer token, choose `http` transport:
+
+```text
+✔ MCP server name › my-remote-server
+✔ Transport type › http  (remote server)
+✔ Server URL › https://mcp.example.com/api
+✔ Add headers? › Yes
+✔ Header name › Authorization
+✔ Value for Authorization › Bearer my-secret-token
+✔ Add another header? › No
+```
+
+The resulting entry in `.agents/mcp.json`:
+
+```json
+"my-remote-server": {
+  "enabled": true,
+  "transport": "http",
+  "url": "https://mcp.example.com/api",
+  "headers": {
+    "Authorization": "Bearer my-secret-token"
+  }
+}
+```
+
+<Tip>
+Commit `.agents/mcp.json` to version control so your team shares the same server roster. If any `env` values or header values contain real secrets, add the generated provider files (e.g. `.mcp.json`, `.vscode/mcp.json`) to `.gitignore` — MCPX can regenerate them at any time with `mcpx sync`.
+</Tip>
+
+<Tip>
+You don't need to `cd` into a project first. Use `--dir` (or `-d`) to point MCPX at any directory:
+
+```bash
+mcpx --dir /path/to/my-project
+```
+</Tip>

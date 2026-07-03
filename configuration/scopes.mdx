@@ -1,0 +1,144 @@
+---
+title: "Project and global configuration scopes in MCPX"
+sidebarTitle: "Scopes"
+description: "MCPX supports project-scoped configs in .agents/mcp.json and global configs in ~/.agents/mcp.json. Learn when to use each and how scope is detected."
+---
+
+MCPX supports two configuration scopes — project and global. Project scope configures MCP servers for a single repository or working directory, keeping server definitions close to the code that needs them. Global scope applies across your entire user account and is ideal for servers you rely on in every project, such as a personal GitHub integration or a productivity tool. Both scopes share the same canonical format; only the file location and the set of supported providers differ.
+
+## Project scope
+
+`ConfigScope = 'project'`
+
+Project scope stores the canonical config at `.agents/mcp.json` relative to your project root and generates each provider's config file inside that same directory tree.
+
+| Aspect | Detail |
+|--------|--------|
+| Canonical file | `.agents/mcp.json` |
+| Example path | `/my-project/.agents/mcp.json` |
+| Providers supported | All 8 |
+
+Project scope is the right choice when:
+- Your MCP servers are specific to one project (for example, a Jira integration pointing at a single workspace).
+- You want to commit the canonical config and the generated provider configs to version control so teammates get the same setup automatically.
+- Different projects need different sets of servers or different credentials.
+
+## Global scope
+
+`ConfigScope = 'global'`
+
+Global scope stores the canonical config at `~/.agents/mcp.json` in your home directory and generates provider configs in each tool's global config location.
+
+| Aspect | Detail |
+|--------|--------|
+| Canonical file | `~/.agents/mcp.json` |
+| Example path | `~/.agents/mcp.json` |
+| Providers supported | `antigravity-cli`, `claude-code`, `copilot-cli`, `kimi-cli`, `openai-codex`, `opencode` |
+
+Global scope is the right choice when:
+- You want a server available in every project without repeating configuration.
+- You use personal API tokens that should not be checked into any repository.
+
+<Note>
+  VS Code and IntelliJ IDEA are **project-only** providers. They do not support
+  global scope and will not appear as options when initializing a global config.
+</Note>
+
+## Scope detection
+
+When you run any MCPX command without explicitly specifying a scope, MCPX determines the active scope automatically by examining the resolved `projectRoot` directory. The detection logic follows these steps in order:
+
+<Steps>
+  <Step title="Home directory check">
+    If the resolved `projectRoot` equals your home directory, MCPX uses
+    **global** scope. Running `mcpx` from `~` will always resolve to global
+    without prompting.
+  </Step>
+  <Step title="Project config exists">
+    If `.agents/mcp.json` exists inside `projectRoot`, MCPX uses **project**
+    scope for that directory.
+  </Step>
+  <Step title="Global config exists">
+    If `~/.agents/mcp.json` exists (even if you are not in the home directory),
+    MCPX uses **global** scope.
+  </Step>
+  <Step title="Default">
+    If none of the above conditions match, MCPX defaults to **project** scope.
+    Running `mcpx init` in a fresh directory will create `.agents/mcp.json`
+    there after you confirm the scope in the interactive wizard.
+  </Step>
+</Steps>
+
+## Choosing a scope interactively
+
+<Tabs>
+  <Tab title="Project scope">
+    Navigate to your project directory and run `mcpx init`. The wizard will
+    detect that you are not in the home directory and ask which scope you want
+    to initialize.
+
+    ```bash
+    cd /my-project
+    mcpx init
+    # ? Configuration scope:
+    #   ● Project (.agents/mcp.json)
+    #   ○ Global (~/.agents/mcp.json)
+    ```
+
+    Select **Project** to create `.agents/mcp.json` in the current directory.
+    MCPX will then let you add servers and choose providers, and will generate
+    all provider config files inside the project.
+  </Tab>
+  <Tab title="Global scope">
+    Run `mcpx init` from any directory and select **Global**, or simply run it
+    from your home directory where global scope is assumed automatically.
+
+    ```bash
+    # Option A: run from home directory (global scope assumed)
+    cd ~
+    mcpx init
+
+    # Option B: run from any directory, pick global in the wizard
+    mcpx init
+    # ? Configuration scope:
+    #   ○ Project (.agents/mcp.json)
+    #   ● Global (~/.agents/mcp.json)
+    ```
+
+    Select **Global** to create `~/.agents/mcp.json`. MCPX will generate
+    provider configs in each tool's global config location.
+
+    To target a specific project from a different directory, use the `--dir`
+    flag:
+
+    ```bash
+    mcpx --dir /path/to/my-project sync
+    ```
+  </Tab>
+</Tabs>
+
+## Provider scope support
+
+| Provider | Supports Project | Supports Global |
+|----------|-----------------|-----------------|
+| `claude-code` | ✅ | ✅ |
+| `antigravity-cli` | ✅ | ✅ |
+| `kimi-cli` | ✅ | ✅ |
+| `openai-codex` | ✅ | ✅ |
+| `opencode` | ✅ | ✅ |
+| `copilot-cli` | ✅ | ✅ |
+| `vscode` | ✅ | ❌ |
+| `intellij` | ✅ | ❌ |
+
+<Note>
+  Running `mcpx` from the home directory (`~`) automatically uses global scope
+  without prompting. This is a shortcut for quickly managing your global MCP
+  servers without needing to navigate elsewhere.
+</Note>
+
+<Tip>
+  Use `--dir <path>` (or its shorthand `-d <path>`) to explicitly target any
+  project root when running MCPX from a different directory. For example,
+  `mcpx --dir ~/projects/my-app sync` regenerates provider configs for
+  `my-app` without changing your working directory.
+</Tip>

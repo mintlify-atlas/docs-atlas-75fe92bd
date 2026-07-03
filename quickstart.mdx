@@ -1,47 +1,130 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with MCPX in minutes"
+sidebarTitle: "Quickstart"
+description: "Run the MCPX interactive wizard to add MCP servers and generate correct config files for all your AI provider tools in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+By the end of this page you will have a working `.agents/mcp.json` file in your project, and MCPX will have generated the correct config file for every AI provider you selected. The whole process takes under five minutes and requires no manual JSON editing — the interactive wizard handles everything.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install MCPX">
+    Install the CLI globally using npm. Node.js 20 or later is required.
 
     ```bash
-    npm install your-package
+    npm install -g github:davidpastorvicente/mcpx-cli
+    ```
+
+    Verify the installation:
+
+    ```bash
+    mcpx --version
+    # 2.0.1
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Navigate to your project">
+    Change into the directory you want to configure. MCPX will create
+    `.agents/mcp.json` here along with all provider-specific config files.
 
     ```bash
-    your-cli init
+    cd my-project
+    ```
+
+    <Tip>
+      Run from your home directory (`cd ~`) instead of a project folder to create
+      a global configuration at `~/.agents/mcp.json`. MCPX detects the home
+      directory automatically and skips the scope prompt.
+    </Tip>
+  </Step>
+
+  <Step title="Run the interactive wizard">
+    Start the wizard by running `mcpx` (or the equivalent `mcpx init`):
+
+    ```bash
+    mcpx
+    ```
+
+    The wizard walks you through five phases:
+
+    1. **Detection** — MCPX scans your project for existing MCP config files from any supported provider.
+    2. **Import offer** — If existing configs are found, MCPX offers to import their server definitions into the new canonical file so you don't lose your current setup.
+    3. **Add servers** — An interactive prompt lets you define new MCP servers one by one, specifying the transport (`stdio` or `http`), command or URL, arguments, environment variables, and headers.
+    4. **Select providers** — Choose which AI CLI tools you use. MCPX will generate a config file for each selected provider.
+    5. **Generate** — MCPX writes `.agents/mcp.json` (or `~/.agents/mcp.json`) and creates all provider config files in the correct locations.
+  </Step>
+
+  <Step title="Verify with mcpx status">
+    After the wizard completes, check that every provider config was written
+    successfully:
+
+    ```bash
+    mcpx status
+    ```
+
+    You will see output similar to:
+
+    ```
+    ✔ claude-code     .mcp.json                          synced
+    ✔ copilot-cli     .copilot/mcp-config.json           synced
+    ✔ vscode          .vscode/mcp.json                   synced
     ```
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Add more servers later">
+    To add another MCP server at any time without re-running the full wizard, use
+    the `add` command:
 
     ```bash
-    your-cli start
+    mcpx add
     ```
+
+    You can also pass the server name directly:
+
+    ```bash
+    mcpx add my-api
+    ```
+
+    MCPX will prompt for the remaining fields, update `.agents/mcp.json`, and
+    regenerate all provider configs automatically.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Example canonical config
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+After completing the wizard your `.agents/mcp.json` will look similar to this. The file uses the schema defined by `McpConfigFileSchema` — `version`, `providers`, and `servers` are the three top-level keys.
+
+```json
+{
+  "version": 1,
+  "providers": ["claude-code", "copilot-cli", "vscode"],
+  "servers": {
+    "github": {
+      "enabled": true,
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/mcp-github-server"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_xxx" }
+    },
+    "my-api": {
+      "enabled": true,
+      "transport": "http",
+      "url": "https://mcp.example.com",
+      "headers": { "Authorization": "Bearer sk-xxx" }
+    }
+  }
+}
+```
+
+Every server entry requires `enabled` and `transport`. For `stdio` transport the `command` field is required; for `http` transport the `url` field is required. All other fields (`args`, `env`, `headers`) are optional.
+
+<Note>
+  If you edit `.agents/mcp.json` directly — to change an environment variable,
+  toggle a server, or add a new provider — run `mcpx sync` afterwards to
+  regenerate all provider config files from the updated canonical source.
+</Note>
+
+## Next steps
+
+- Read the [canonical format reference](/configuration/canonical-format) for a full description of every field.
+- Explore [provider-specific details](/configuration/providers) to understand how MCPX translates your config for each AI tool.
+- See all available commands in the [`mcpx init` reference](/commands/init).
