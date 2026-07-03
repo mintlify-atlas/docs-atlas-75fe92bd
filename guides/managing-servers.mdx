@@ -1,5 +1,5 @@
 ---
-title: "Managing MCP servers with MCPX commands"
+title: "Managing MCP servers with MCPX: add, remove, enable"
 sidebarTitle: "Managing Servers"
 description: "Add, remove, enable, and disable MCP servers using MCPX CLI commands. All changes are automatically synced to your configured provider files."
 ---
@@ -18,14 +18,15 @@ Use `mcpx add` to launch the interactive server wizard:
 mcpx add jira
 ```
 
-Passing a name is optional — if you omit it, the wizard asks for one. The wizard then walks you through:
+The name argument is optional and is only used to detect a duplicate early — the wizard always prompts you for the server name. The wizard walks you through:
 
-1. **Transport type** — `stdio` (local command) or `http` (remote URL)
-2. **Command** (stdio) — the executable to run, e.g. `uvx`, `npx`, `docker`
-3. **Arguments** (stdio) — comma-separated args passed to the command
-4. **Environment variables** (stdio) — key/value pairs for the server process
-5. **URL** (http) — the remote server endpoint
-6. **Headers** (http) — key/value pairs sent with every request
+1. **Server name** — a short identifier (letters, numbers, hyphens, dots, and underscores)
+2. **Transport type** — `stdio` (local command) or `http` (remote URL)
+3. **Command** (stdio) — the executable to run, e.g. `uvx`, `npx`, `docker`
+4. **Arguments** (stdio) — comma-separated args passed to the command
+5. **Environment variables** (stdio) — key/value pairs for the server process
+6. **URL** (http) — the remote server endpoint
+7. **Headers** (http) — key/value pairs sent with every request
 
 After you confirm, MCPX writes the new server to `.agents/mcp.json` and updates all provider files. The new entry looks like this:
 

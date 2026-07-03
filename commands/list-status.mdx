@@ -28,7 +28,7 @@ Each server is shown with its name (bold), transport in parentheses, a `[disable
 │  my-api (http) [disabled]                           │
 │    https://mcp.example.com                          │
 └─────────────────────────────────────────────────────┘
-Enabled providers: Claude Code, GitHub Copilot CLI
+Enabled providers: Claude Code, Copilot CLI
 ```
 
 If no `.agents/mcp.json` exists, MCPX prints a warning and directs you to run `mcpx init`. If the config file exists but has no servers, MCPX reports that no MCP servers are configured.
@@ -50,7 +50,7 @@ Each provider is shown with its display name, config file path, and a colored st
 │  2 server(s), 3 provider(s)                                    │
 │                                                                │
 │  Claude Code       .mcp.json                       sync        │
-│  GitHub Copilot    .copilot/mcp-config.json        desync      │
+│  Copilot CLI       .copilot/mcp-config.json        desync      │
 │  VS Code           .vscode/mcp.json                missing     │
 └────────────────────────────────────────────────────────────────┘
 ⚠ Some providers are out of date. Run "mcpx sync" to update them.

@@ -1,5 +1,5 @@
 ---
-title: "Get started with MCPX in minutes"
+title: "MCPX quickstart: set up MCP servers across AI tools"
 sidebarTitle: "Quickstart"
 description: "Run the MCPX interactive wizard to add MCP servers and generate correct config files for all your AI provider tools in under five minutes."
 ---
@@ -48,7 +48,7 @@ By the end of this page you will have a working `.agents/mcp.json` file in your 
 
     1. **Detection** — MCPX scans your project for existing MCP config files from any supported provider.
     2. **Import offer** — If existing configs are found, MCPX offers to import their server definitions into the new canonical file so you don't lose your current setup.
-    3. **Add servers** — An interactive prompt lets you define new MCP servers one by one, specifying the transport (`stdio` or `http`), command or URL, arguments, environment variables, and headers.
+    3. **Add servers** — If no servers were imported in the previous step, an interactive prompt lets you define new MCP servers one by one, specifying the transport (`stdio` or `http`), command or URL, arguments, environment variables, and headers.
     4. **Select providers** — Choose which AI CLI tools you use. MCPX will generate a config file for each selected provider.
     5. **Generate** — MCPX writes `.agents/mcp.json` (or `~/.agents/mcp.json`) and creates all provider config files in the correct locations.
   </Step>
@@ -64,9 +64,9 @@ By the end of this page you will have a working `.agents/mcp.json` file in your 
     You will see output similar to:
 
     ```
-    ✔ claude-code     .mcp.json                          synced
-    ✔ copilot-cli     .copilot/mcp-config.json           synced
-    ✔ vscode          .vscode/mcp.json                   synced
+    ✔ Claude Code      .mcp.json                          sync
+    ✔ Copilot CLI      .copilot/mcp-config.json           sync
+    ✔ VS Code          .vscode/mcp.json                   sync
     ```
   </Step>
 

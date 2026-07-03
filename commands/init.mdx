@@ -20,7 +20,7 @@ mcpx init [--dir <path>] [--verbose]
     MCPX scans the target directory for existing provider config files — `.mcp.json`, `.gemini/config/mcp_config.json`, `.codex/config.toml`, and so on — and reports which files were found along with the number of servers they contain.
   </Step>
   <Step title="Import offer">
-    If any existing provider configs are detected, the wizard offers to import servers from them before proceeding. You can select any combination of servers from any detected file. Servers imported here are merged into the canonical config.
+    If any existing provider configs are detected, the wizard asks whether you want to import them. Confirming imports all detected servers in bulk into the canonical config. If you need per-server selection, use `mcpx import` instead.
   </Step>
   <Step title="Server management">
     Add new MCP servers one at a time using the interactive server wizard. For each server you provide:

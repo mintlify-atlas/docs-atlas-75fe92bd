@@ -18,13 +18,13 @@ mcpx add [name] [--dir <path>] [--verbose]
 
 | Argument | Required | Description |
 |----------|----------|-------------|
-| `[name]` | No | Name for the new server. If omitted, the wizard prompts for it. |
+| `[name]` | No | Pre-check name: if a server with this name already exists, MCPX warns and exits. The interactive wizard always prompts for the final server name. |
 
 ### Behavior
 
 1. If no `.agents/mcp.json` exists in the target directory (or global scope), MCPX prints a warning and directs you to run `mcpx init` first.
-2. If a server with the given `name` already exists in the config, MCPX warns about the duplicate and exits without making changes.
-3. The interactive server wizard collects transport type (`stdio` or `http`), command or URL, arguments, and environment variables.
+2. If `name` is provided and a server with that name already exists in the config, MCPX warns about the duplicate and exits without making changes.
+3. The interactive server wizard collects the server name, transport type (`stdio` or `http`), command or URL, arguments, and environment variables.
 4. The new server is saved to the canonical config.
 5. All configured providers are synced immediately — any provider config file that changed is reported as updated.
 

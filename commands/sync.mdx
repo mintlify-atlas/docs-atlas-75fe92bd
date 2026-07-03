@@ -21,7 +21,6 @@ After processing all providers, MCPX prints a line for each file and a summary. 
 | `created` | The provider config file did not exist; MCPX created it (and any parent directories). |
 | `updated` | The file already existed but its content differed from the expected output; MCPX overwrote it. |
 | `unchanged` | The file already matched the expected output exactly; MCPX skipped writing it. |
-| `deleted` | The provider was removed from the `providers` array; MCPX deleted the corresponding config file. |
 | `error` | MCPX could not write the file; the error message is printed alongside the path. |
 
 ### Example output
